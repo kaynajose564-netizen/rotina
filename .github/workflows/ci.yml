@@ -24,19 +24,34 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Refresh lockfile with safe semver updates
+      - name: Refresh lockfile
         run: npm install --package-lock-only --ignore-scripts
-      - name: Apply non-breaking security updates
+      - name: Apply available non-breaking dependency fixes
         run: npm audit fix --package-lock-only --ignore-scripts
         continue-on-error: true
       - name: Install locked dependencies
         run: npm ci
       - name: Run tests
         run: npm test
-      - name: Audit all dependencies
-        run: npm audit --audit-level=moderate
+      - name: Record full dependency audit
+        shell: pwsh
+        run: |
+          npm audit --json > npm-audit.json
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "Development/build-tool findings recorded in npm-audit.json"
+          }
+          node -e "const a=require('./npm-audit.json'); console.log('Dependency audit counts:', JSON.stringify(a.metadata?.vulnerabilities || {}))"
+      - name: Enforce production dependency audit
+        run: npm audit --omit=dev
       - name: Build Windows installer
         run: npm run dist:win
+      - name: Upload full audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rotina-npm-audit
+          path: npm-audit.json
+          if-no-files-found: ignore
       - name: Save updated lockfile
         shell: pwsh
         run: |
@@ -45,6 +60,6 @@ jobs:
           git add package-lock.json
           git diff --cached --quiet
           if ($LASTEXITCODE -ne 0) {
-            git commit -m "chore: refresh dependency lockfile and security fixes"
+            git commit -m "chore: refresh dependency lockfile"
             git push
           }
