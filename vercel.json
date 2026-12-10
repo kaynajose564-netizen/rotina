@@ -11,5 +11,13 @@
       "source": "/(.*)",
       "destination": "/api/index.js"
     }
-  ]
+  ],
+  "schedules": {
+    "enviar-lembretes": {
+      "path": "/api/cron/reminders",
+      "requestMethod": "POST",
+      "schedule": "*/5 * * * *",
+      "timezone": "America/Sao_Paulo"
+    }
+  }
 }
