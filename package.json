@@ -9,7 +9,7 @@
     "dist:win": "electron-builder --win nsis --x64 --publish never"
   },
   "engines": {
-    "node": ">=22.5"
+    "node": "24.x"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
