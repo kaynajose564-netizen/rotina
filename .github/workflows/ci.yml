@@ -3,19 +3,19 @@ name: KAYNÃ CONTROL CI
 on:
   push:
     branches:
-      - staging/cron-rate-limit
+      - 'staging/**'
   pull_request:
     branches:
       - main
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  windows-desktop:
+    runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -24,9 +24,26 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Refresh lockfile with safe semver updates
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Apply non-breaking security updates
+        run: npm audit fix --package-lock-only --ignore-scripts
       - name: Install locked dependencies
         run: npm ci
       - name: Run tests
         run: npm test
-      - name: Audit production dependencies
-        run: npm audit --omit=dev
+      - name: Audit all dependencies
+        run: npm audit --audit-level=moderate
+      - name: Build Windows installer
+        run: npm run dist:win
+      - name: Save updated lockfile
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "chore: refresh dependency lockfile and security fixes"
+            git push
+          }
