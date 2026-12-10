@@ -20,7 +20,7 @@
   "main": "desktop/main.js",
   "devDependencies": {
     "electron": "^45.7.0",
-    "electron-builder": "25.1.0"
+    "electron-builder": "^26.18.1"
   },
   "build": {
     "appId": "br.com.kaynadalosse.control",
