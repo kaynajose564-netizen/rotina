@@ -28,6 +28,7 @@ jobs:
         run: npm install --package-lock-only --ignore-scripts
       - name: Apply non-breaking security updates
         run: npm audit fix --package-lock-only --ignore-scripts
+        continue-on-error: true
       - name: Install locked dependencies
         run: npm ci
       - name: Run tests
