@@ -17,7 +17,8 @@
       "path": "/api/cron/reminders",
       "requestMethod": "POST",
       "schedule": "*/15 * * * *",
-      "timezone": "America/Sao_Paulo"
+      "timezone": "America/Sao_Paulo",
+      "jitter": 15
     }
   }
 }
