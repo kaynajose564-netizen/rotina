@@ -53,6 +53,7 @@ if (DATABASE_URL) {
     await sql.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0');
     await sql.query('CREATE INDEX IF NOT EXISTS n_user ON notes(user_id, date)');
     await sql.query('CREATE INDEX IF NOT EXISTS n_reminders ON notes(email, emailed, fire_at)');
+    await sql.query(`CREATE TABLE IF NOT EXISTS rate_limits (ip_hash TEXT PRIMARY KEY, window_started_at BIGINT NOT NULL, hits INTEGER NOT NULL DEFAULT 0)`);
   })();
 } else {
   const { DatabaseSync } = require('node:sqlite');
@@ -85,6 +86,11 @@ if (DATABASE_URL) {
     );
     CREATE INDEX IF NOT EXISTS n_user ON notes(user_id, date);
     CREATE INDEX IF NOT EXISTS n_reminders ON notes(email, emailed, fire_at);
+    CREATE TABLE IF NOT EXISTS rate_limits (
+      ip_hash TEXT PRIMARY KEY,
+      window_started_at INTEGER NOT NULL,
+      hits INTEGER NOT NULL DEFAULT 0
+    );
   `);
   const columns = localDb.prepare('PRAGMA table_info(notes)').all().map(column => column.name);
   if (!columns.includes('email_claimed_at')) {
