@@ -52,6 +52,13 @@ jobs:
           name: rotina-npm-audit
           path: npm-audit.json
           if-no-files-found: ignore
+      - name: Upload Windows installer
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kayna-control-windows-installer
+          path: dist/*.exe
+          if-no-files-found: error
       - name: Save updated lockfile
         shell: pwsh
         run: |
