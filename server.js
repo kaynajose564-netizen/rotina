@@ -67,18 +67,26 @@ const auth = asyncHandler(async (req, res, next) => {
   res.status(401).json({ error: 'Faça login.' });
 });
 
-const hits = new Map();
-const limit = (req, res, next) => {
+const limit = asyncHandler(async (req, res, next) => {
   const now = Date.now();
-  let entry = hits.get(req.ip);
-  if (!entry || now - entry.t > 9e5) entry = { n: 0, t: now };
-  entry.n++;
-  hits.set(req.ip, entry);
-  if (entry.n > 20) {
+  const cutoff = now - 15 * 60 * 1000;
+  // HMAC evita guardar IPs em texto puro. O UPSERT é atômico no Postgres
+  // e no SQLite, compartilhando o limite entre instâncias serverless.
+  const ipHash = sign(req.ip || 'unknown');
+  const entry = await db.get(
+    `INSERT INTO rate_limits (ip_hash, window_started_at, hits)
+     VALUES (?1, ?2, 1)
+     ON CONFLICT(ip_hash) DO UPDATE SET
+       hits = CASE WHEN rate_limits.window_started_at <= ?3 THEN 1 ELSE rate_limits.hits + 1 END,
+       window_started_at = CASE WHEN rate_limits.window_started_at <= ?3 THEN ?2 ELSE rate_limits.window_started_at END
+     RETURNING hits`,
+    [ipHash, now, cutoff]
+  );
+  if (entry.hits > 20) {
     return res.status(429).json({ error: 'Muitas tentativas. Aguarde alguns minutos.' });
   }
   next();
-};
+});
 
 const smtp = E.SMTP_HOST
   ? nodemailer.createTransport({
