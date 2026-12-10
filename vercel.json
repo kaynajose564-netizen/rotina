@@ -16,7 +16,7 @@
     "enviar-lembretes": {
       "path": "/api/cron/reminders",
       "requestMethod": "POST",
-      "schedule": "*/5 * * * *",
+      "schedule": "*/15 * * * *",
       "timezone": "America/Sao_Paulo"
     }
   }
