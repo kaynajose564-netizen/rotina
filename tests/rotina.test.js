@@ -138,7 +138,9 @@ test('endpoint do agendador exige segredo e relata a execução', async () => {
 });
 
 test('limite de cadastro usa contador persistente e não guarda IP em texto puro', async () => {
-  for (let i = 0; i < 17; i++) {
+  const anterior = await db.get('SELECT hits FROM rate_limits LIMIT 1');
+  const restantes = Math.max(0, 20 - Number(anterior?.hits || 0));
+  for (let i = 0; i < restantes; i++) {
     const response = await request('/api/register', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
