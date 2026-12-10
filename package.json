@@ -9,7 +9,7 @@
     "dist:win": "electron-builder --win nsis --x64 --publish never"
   },
   "engines": {
-    "node": ">=22.5"
+    "node": "24.x"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
@@ -19,8 +19,8 @@
   },
   "main": "desktop/main.js",
   "devDependencies": {
-    "electron": "^38.2.0",
-    "electron-builder": "^26.0.12"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.1"
   },
   "build": {
     "appId": "br.com.kaynadalosse.control",
