@@ -12,7 +12,7 @@
     "node": "24.x"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.0.2",
+    "@neondatabase/serverless": "^1.2.2",
     "express": "^4.21.0",
     "nodemailer": "^10.1.1",
     "systeminformation": "^5.27.11"
