@@ -136,3 +136,26 @@ test('endpoint do agendador exige segredo e relata a execução', async () => {
   assert.equal(accepted.response.status, 200);
   assert.deepEqual(accepted.body, { sent: 0, failed: 0 });
 });
+
+test('limite de cadastro usa contador persistente e não guarda IP em texto puro', async () => {
+  const anterior = await db.get('SELECT hits FROM rate_limits LIMIT 1');
+  const restantes = Math.max(0, 20 - Number(anterior?.hits || 0));
+  for (let i = 0; i < restantes; i++) {
+    const response = await request('/api/register', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: `limite-${i}@example.com`, password: 'Senha-forte-123' }),
+    });
+    assert.equal(response.response.status, 200);
+  }
+
+  const blocked = await request('/api/register', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'limite-bloqueado@example.com', password: 'Senha-forte-123' }),
+  });
+  assert.equal(blocked.response.status, 429);
+  const entry = await db.get('SELECT hits, ip_hash FROM rate_limits LIMIT 1');
+  assert.equal(entry.hits, 21);
+  assert.doesNotMatch(entry.ip_hash, /127\\.0\\.0\\.1/);
+});
