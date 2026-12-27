@@ -200,6 +200,25 @@ app.post('/api/logout', auth, asyncHandler(async (req, res) => {
 
 app.get('/api/me', auth, (req, res) => res.json({ user: req.user }));
 
+// Prova o SMTP sem esperar um lembrete: envia SOMENTE para o e-mail da
+// própria conta logada (destinatário do corpo é ignorado de propósito).
+app.post('/api/me/test-email', auth, limit, asyncHandler(async (req, res) => {
+  try {
+    await sendMail(
+      req.user.email,
+      'Teste de e-mail do KAYNÃ CONTROL',
+      'Se você recebeu este e-mail, o envio de lembretes do KAYNÃ CONTROL está funcionando.'
+    );
+  } catch (error) {
+    console.error('Falha no e-mail de teste:', error.message);
+    return res.status(502).json({
+      error: 'Não consegui enviar o e-mail de teste. Confira SMTP_HOST/PORT/USER/PASS e MAIL_FROM no servidor.'
+    });
+  }
+  console.log('[E-mail] Teste enviado para a conta logada.');
+  res.json({ ok: true, message: 'E-mail de teste enviado para o e-mail da sua conta.' });
+}));
+
 function clean(body) {
   const title = String(body.title || '').trim().slice(0, 120);
   if (!title || !validDate(body.date)) return null;
@@ -327,11 +346,15 @@ function validCronAuthorization(req) {
 
 app.post('/api/cron/reminders', asyncHandler(async (req, res) => {
   if (!validCronAuthorization(req)) {
+    console.warn('[Cron] Chamada recusada (segredo ausente ou inválido).');
     return res.status(E.CRON_SECRET ? 401 : 503).json({
       error: E.CRON_SECRET ? 'Não autorizado.' : 'CRON_SECRET não está configurada.',
     });
   }
   const result = await processReminders();
+  // Linha sempre presente: sem ela, "cron não rodou" e "rodou sem
+  // lembretes" eram indistinguíveis nos logs da Vercel.
+  console.log(`[Cron] Lembretes processados: enviados=${result.sent} falhas=${result.failed}`);
   res.status(result.failed ? 502 : 200).json(result);
 }));
 
