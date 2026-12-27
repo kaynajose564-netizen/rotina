@@ -15,7 +15,7 @@
     "@neondatabase/serverless": "^1.2.2",
     "express": "^4.21.0",
     "nodemailer": "^10.6.7",
-    "systeminformation": "^5.27.11"
+    "systeminformation": "^6.0.4"
   },
   "main": "desktop/main.js",
   "devDependencies": {
