@@ -137,6 +137,30 @@ test('endpoint do agendador exige segredo e relata a execução', async () => {
   assert.deepEqual(accepted.body, { sent: 0, failed: 0 });
 });
 
+test('e-mail de teste exige login e envia só para a própria conta', async () => {
+  const denied = await request('/api/me/test-email', { method: 'POST' });
+  assert.equal(denied.response.status, 401);
+
+  const login = await request('/api/login', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'pessoa@example.com', password: 'Senha-forte-123' }),
+  });
+  const cookie = login.response.headers.get('set-cookie').split(';')[0];
+  // Destinatário no corpo é ignorado: o teste vai para a conta logada.
+  const sent = await request('/api/me/test-email', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'outra-pessoa@example.com' }),
+  }, cookie);
+  assert.equal(sent.response.status, 200);
+  assert.equal(sent.body.ok, true);
+  // Sem SMTP no teste, sendMail grava no outbox local.
+  const outbox = fs.readFileSync(path.join(dataDir, 'outbox.log'), 'utf8');
+  assert.match(outbox, /PARA: pessoa@example\.com \| Teste de e-mail do KAYNÃ CONTROL/);
+  assert.ok(!outbox.includes('outra-pessoa@example.com'));
+});
+
 test('limite de cadastro usa contador persistente e não guarda IP em texto puro', async () => {
   const anterior = await db.get('SELECT hits FROM rate_limits LIMIT 1');
   const restantes = Math.max(0, 20 - Number(anterior?.hits || 0));
