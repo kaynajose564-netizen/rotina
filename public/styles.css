@@ -25,3 +25,54 @@
 @media(max-width:950px){.motivation{grid-template-columns:1fr}}
 @media(max-width:620px){.motivation blockquote{font-size:18px}.motivation{gap:18px;padding:18px}.week-row{gap:5px}}
 @media(prefers-reduced-motion:reduce){.confetti-wrap{display:none}.progress i{transition:none}}
+
+/* KAYNÃ STUDY v2: verde vivo de conquista + dourado de vitória */
+#study{--purple:#2fbf71;--green:#2fbf71;--gold:#ffc94d}
+#study .eyebrow{color:#2fbf71}
+#study .primary{background:linear-gradient(110deg,#1db954,#2fbf71);color:#06280f}
+#study .progress i{background:linear-gradient(90deg,#1f8a52,#2fbf71)}
+#study .level-card{border-color:#2fbf7155;background:#2fbf7110}
+#study .level-card b{color:#2fbf71}
+#study .goal-2027{border-color:var(--line);background:var(--surface2)}
+#study .motivation{background:radial-gradient(circle at 90% 0,#2fbf7122 0,transparent 38%),var(--surface)}
+#study .timer-ring{background:radial-gradient(circle,var(--surface) 61%,transparent 62%),conic-gradient(#2fbf71 0deg,#1f8a52 250deg,#292d43 250deg)}
+#study .task input,#study .life-row input[type=checkbox],#study .year-item input{accent-color:#2fbf71}
+.pill.gold{color:#ffc94d;background:#ffc94d18}
+.life-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.life-tab{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:20px;padding:10px 15px;font-weight:800;cursor:pointer}
+.life-tab.active{background:linear-gradient(110deg,#1db954,#2fbf71);color:#06280f;border-color:transparent}
+.life-panel{display:none;margin-top:0}
+.life-panel.show{display:block}
+.life-form{border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:16px;background:var(--surface2)}
+.life-form .primary{width:100%;margin-top:14px}
+.life-list{display:grid;gap:9px}
+.life-row,.life-goal{display:flex;align-items:center;gap:11px;background:var(--surface2);padding:12px;border-radius:11px}
+.life-row a{color:#2fbf71;text-decoration:none}
+.small-btn{padding:8px 12px;font-size:12px}
+.life-actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.life-subtitle{margin:20px 0 10px}
+.goal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.goal-card{background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:15px}
+.goal-card span{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px;font-weight:800}
+.goal-card strong{display:block;font-size:19px;margin:8px 0 2px;color:var(--text)}
+.goal-card small{color:var(--muted)}
+.goal-card .progress{margin:12px 0 7px}
+.year-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.year-month{background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:14px;min-height:92px}
+.year-month>b{display:block;color:#2fbf71;margin-bottom:9px}
+.year-month small{color:var(--muted)}
+.year-item{display:flex;align-items:center;gap:7px;font-size:13px;padding:5px 0}
+.year-item span{flex:1}
+.year-item.done span{text-decoration:line-through;color:var(--muted)}
+.money-hero{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.money-hero>div{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.money-hero span{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px;font-weight:800}
+.money-hero strong{display:block;font-size:27px;margin:8px 0 4px;color:#2fbf71}
+.money-hero small{color:var(--muted)}
+.money-progress{height:13px}
+.life-goal{align-items:flex-start}
+.life-goal .progress{margin:10px 0}
+.life-goal input[type=range]{width:100%;accent-color:#2fbf71;padding:0}
+.life-goal.done b{color:#ffc94d}
+@media(max-width:950px){.goal-grid{grid-template-columns:repeat(2,1fr)}.year-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.goal-grid,.year-grid,.money-hero{grid-template-columns:1fr}.life-tab{flex:1 1 42%;padding:10px 8px;font-size:12px}.life-goal{flex-wrap:wrap}}
