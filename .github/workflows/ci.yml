@@ -47,14 +47,14 @@ jobs:
         run: npm run dist:win
       - name: Upload full audit report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rotina-npm-audit
           path: npm-audit.json
           if-no-files-found: ignore
       - name: Upload Windows installer
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: kayna-control-windows-installer
           path: dist/*.exe
